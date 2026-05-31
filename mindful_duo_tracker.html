@@ -1,0 +1,717 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sand: #fafaf7;
+  --sand2: #f5f4ef;
+  --ink: #1a1917;
+  --ink2: #6b6a65;
+  --ink3: #9e9d99;
+  --accent: #2d6a4f;
+  --accent2: #40916c;
+  --accent-light: #d8f3dc;
+  --amber: #e09f3e;
+  --amber-light: #fff3cd;
+  --rose: #c0392b;
+  --rose-light: #fdecea;
+  --border: rgba(26,25,23,0.1);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+body { background: var(--sand); font-family: 'Georgia', serif; color: var(--ink); min-height: 100vh; }
+
+.app { max-width: 420px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Header */
+.header { padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+.header-brand { font-size: 18px; font-weight: 500; letter-spacing: -0.3px; }
+.header-brand span { color: var(--accent); }
+.profile-switcher { display: flex; gap: 6px; }
+.profile-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; font-size: 12px; cursor: pointer; color: var(--ink2); font-family: inherit; transition: all 0.2s; }
+.profile-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* Nav */
+.nav { display: flex; gap: 0; padding: 16px 20px 0; border-bottom: 1px solid var(--border); }
+.nav-btn { flex: 1; padding: 10px 4px; background: none; border: none; font-family: inherit; font-size: 13px; color: var(--ink3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+.nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* Content */
+.content { flex: 1; padding: 20px; overflow-y: auto; }
+
+/* Cards */
+.card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.card-title { font-size: 12px; color: var(--ink3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+
+/* Today section */
+.date-header { text-align: center; margin-bottom: 20px; }
+.date-header .hijri { font-size: 13px; color: var(--ink3); margin-bottom: 4px; }
+.date-header .gregorian { font-size: 22px; font-weight: 500; }
+
+.salah-timeline { position: relative; padding-left: 20px; }
+.salah-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; position: relative; }
+.salah-item::before { content: ''; position: absolute; left: -14px; top: 6px; bottom: -20px; width: 1px; background: var(--border); }
+.salah-item:last-child::before { display: none; }
+.salah-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; position: absolute; left: -18px; }
+.salah-name { font-size: 13px; color: var(--ink3); margin-bottom: 8px; font-style: italic; }
+.salah-time-badge { font-size: 11px; color: var(--accent); background: var(--accent-light); padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+
+.task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--sand2); border-radius: var(--radius-sm); margin-bottom: 6px; cursor: pointer; transition: all 0.15s; }
+.task-item:hover { background: var(--accent-light); }
+.task-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.task-check.done { background: var(--accent); border-color: var(--accent); }
+.task-check.done::after { content: '✓'; color: white; font-size: 10px; }
+.task-text { flex: 1; font-size: 14px; }
+.task-text.done { text-decoration: line-through; color: var(--ink3); }
+.task-tag { font-size: 10px; padding: 2px 7px; border-radius: 8px; }
+.tag-spiritual { background: #e8d5f5; color: #6b21a8; }
+.tag-physical { background: #dbeafe; color: #1e40af; }
+.tag-educational { background: var(--amber-light); color: #92400e; }
+.tag-social { background: #fce7f3; color: #9d174d; }
+.tag-financial { background: var(--accent-light); color: var(--accent); }
+
+.add-task-btn { width: 100%; padding: 10px; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: none; color: var(--ink3); font-family: inherit; font-size: 13px; cursor: pointer; margin-top: 4px; transition: all 0.2s; }
+.add-task-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* Compare row */
+.compare-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.compare-card { flex: 1; background: var(--sand2); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.compare-card .c-name { font-size: 11px; color: var(--ink3); margin-bottom: 4px; }
+.compare-card .c-val { font-size: 20px; font-weight: 500; }
+.compare-card .c-label { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+.compare-card.me { border: 1px solid var(--accent); }
+.compare-card.me .c-val { color: var(--accent); }
+
+/* Habits */
+.habit-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.habit-row:last-child { border-bottom: none; }
+.habit-info { flex: 1; }
+.habit-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.habit-meta { font-size: 11px; color: var(--ink3); }
+.habit-streak { text-align: right; }
+.habit-streak .streak-num { font-size: 18px; font-weight: 500; color: var(--amber); }
+.habit-streak .streak-label { font-size: 10px; color: var(--ink3); display: block; }
+.habit-check-today { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.2s; flex-shrink: 0; }
+.habit-check-today.done { background: var(--accent); border-color: var(--accent); color: white; }
+
+.density-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+.density-cell { width: 14px; height: 14px; border-radius: 3px; background: var(--sand2); transition: background 0.3s; }
+.density-cell.d1 { background: #b7e4c7; }
+.density-cell.d2 { background: #74c69d; }
+.density-cell.d3 { background: var(--accent2); }
+.density-cell.d4 { background: var(--accent); }
+
+/* Learning */
+.learning-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.learning-item:last-child { border-bottom: none; }
+.learning-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.learning-info { flex: 1; }
+.learning-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.learning-progress-bar { height: 4px; background: var(--sand2); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+.learning-progress-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s; }
+.learning-pct { font-size: 11px; color: var(--ink3); }
+.learning-session-btn { font-size: 11px; padding: 4px 10px; border-radius: 10px; background: var(--accent-light); color: var(--accent); border: none; cursor: pointer; font-family: inherit; }
+
+/* Statistics */
+.stat-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.stat-card { flex: 1; background: var(--sand2); border-radius: var(--radius-sm); padding: 10px 12px; }
+.stat-card .s-val { font-size: 20px; font-weight: 500; color: var(--accent); }
+.stat-card .s-label { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+.chart-wrap { margin: 12px 0; }
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.bar-group { flex: 1; display: flex; gap: 2px; align-items: flex-end; flex-direction: column; }
+.bar-group-inner { width: 100%; display: flex; gap: 2px; align-items: flex-end; }
+.bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 4px; transition: height 0.5s; }
+.bar.me { background: var(--accent); }
+.bar.partner { background: var(--amber); }
+.bar-label { text-align: center; font-size: 10px; color: var(--ink3); margin-top: 4px; }
+.chart-legend { display: flex; gap: 12px; font-size: 11px; color: var(--ink3); margin-bottom: 8px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 3px; }
+
+/* Axis radar */
+.axis-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.axis-name { font-size: 12px; color: var(--ink2); width: 80px; flex-shrink: 0; }
+.axis-bars { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.axis-bar-me { height: 6px; border-radius: 3px; background: var(--accent); transition: width 0.5s; }
+.axis-bar-p { height: 6px; border-radius: 3px; background: var(--amber); transition: width 0.5s; }
+.axis-pct { font-size: 10px; color: var(--ink3); width: 30px; text-align: right; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,25,23,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: var(--radius) var(--radius) 0 0; padding: 24px 20px; width: 100%; max-width: 420px; }
+.modal-title { font-size: 16px; font-weight: 500; margin-bottom: 16px; }
+.modal input, .modal select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; margin-bottom: 10px; background: var(--sand2); color: var(--ink); }
+.modal-btns { display: flex; gap: 8px; }
+.btn-primary { flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; cursor: pointer; }
+.btn-cancel { padding: 12px 16px; background: var(--sand2); color: var(--ink2); border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; cursor: pointer; }
+
+/* Tabs inside stats */
+.mini-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.mini-tab { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: none; font-size: 12px; color: var(--ink3); cursor: pointer; font-family: inherit; }
+.mini-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--ink3); font-size: 14px; }
+.partner-view-banner { background: var(--amber-light); border: 1px solid rgba(224,159,62,0.3); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 12px; color: #7c5a0a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+</style>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-brand">mind<span>ful</span> duo</div>
+    <div class="profile-switcher">
+      <button class="profile-btn active" onclick="switchUser(0)">M</button>
+      <button class="profile-btn" onclick="switchUser(1)">X</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('today')">Bugun</button>
+    <button class="nav-btn" onclick="showTab('habits')">Odatlar</button>
+    <button class="nav-btn" onclick="showTab('learning')">Ta'lim</button>
+    <button class="nav-btn" onclick="showTab('stats')">Statistika</button>
+  </nav>
+
+  <div class="content" id="content"></div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title">Yangi vazifa</div>
+    <input type="text" id="taskInput" placeholder="Vazifa nomi..." />
+    <select id="taskTag">
+      <option value="spiritual">Ruhiy</option>
+      <option value="physical">Jismoniy</option>
+      <option value="educational">Ta'limiy</option>
+      <option value="social">Ijtimoiy</option>
+      <option value="financial">Moliyaviy</option>
+    </select>
+    <select id="taskSalah">
+      <option value="maghrib">Maghrib dan keyin</option>
+      <option value="isha">Isha dan keyin</option>
+      <option value="fajr">Fajr dan keyin</option>
+      <option value="dhuhr">Dhuhr dan keyin</option>
+      <option value="asr">Asr dan keyin</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('taskModal')">Bekor</button>
+      <button class="btn-primary" onclick="addTask()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Habit Modal -->
+<div class="modal-overlay" id="habitModal">
+  <div class="modal">
+    <div class="modal-title">Yangi odat</div>
+    <input type="text" id="habitInput" placeholder="Odat nomi..." />
+    <select id="habitFreq">
+      <option value="daily">Har kun</option>
+      <option value="weekdays">Ish kunlari</option>
+      <option value="weekly">Haftalik</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('habitModal')">Bekor</button>
+      <button class="btn-primary" onclick="addHabit()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Learning Modal -->
+<div class="modal-overlay" id="learningModal">
+  <div class="modal">
+    <div class="modal-title">Yangi manba</div>
+    <input type="text" id="learningInput" placeholder="Kitob yoki kurs nomi..." />
+    <select id="learningType">
+      <option value="📖">Kitob</option>
+      <option value="🎧">Podcast</option>
+      <option value="💻">Kurs</option>
+      <option value="📜">Qur'on/Hadis</option>
+    </select>
+    <input type="number" id="learningTotal" placeholder="Umumiy sahifa/dars soni" min="1" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('learningModal')">Bekor</button>
+      <button class="btn-primary" onclick="addLearning()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = [
+  { name: 'Muhammadsodiq', short: 'M', color: '#2d6a4f' },
+  { name: 'Muxsina', short: 'X', color: '#e09f3e' }
+];
+
+let currentUser = 0;
+let currentTab = 'today';
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+const SALAH_TIMES = [
+  { key: 'maghrib', name: 'Maghrib', time: '20:42' },
+  { key: 'isha', name: 'Isha', time: '22:11' },
+  { key: 'fajr', name: 'Fajr', time: '04:35' },
+  { key: 'dhuhr', name: 'Dhuhr', time: '12:51' },
+  { key: 'asr', name: "Asr", time: '17:18' }
+];
+
+const TAG_LABELS = { spiritual: 'Ruhiy', physical: 'Jismoniy', educational: "Ta'limiy", social: 'Ijtimoiy', financial: 'Moliyaviy' };
+const FREQ_LABELS = { daily: 'Har kun', weekdays: 'Ish kunlari', weekly: 'Haftalik' };
+const ICON_MAP = { '📖': 'Kitob', '🎧': 'Podcast', '💻': 'Kurs', '📜': "Qur'on/Hadis" };
+
+let data = {
+  users: [
+    {
+      tasks: {
+        [getTodayKey()]: [
+          { id: 1, text: "Surah Yasin o'qish", tag: 'spiritual', salah: 'maghrib', done: false },
+          { id: 2, text: 'Hadis va Hayot kitob', tag: 'educational', salah: 'isha', done: false },
+          { id: 3, text: 'Deep work — loyiha', tag: 'financial', salah: 'fajr', done: false },
+          { id: 4, text: 'Gym', tag: 'physical', salah: 'fajr', done: false },
+          { id: 5, text: 'Oila suhbati', tag: 'social', salah: 'dhuhr', done: false }
+        ]
+      },
+      habits: [
+        { id: 1, name: 'Fajr — sunnah', freq: 'daily', history: genHistory(0.75), streak: 12 },
+        { id: 2, name: "20 daq kitob o'qish", freq: 'weekdays', history: genHistory(0.68), streak: 7 },
+        { id: 3, name: 'Kechki sayr', freq: 'daily', history: genHistory(0.55), streak: 4 },
+        { id: 4, name: 'Sadaqa', freq: 'weekly', history: genHistory(0.9), streak: 22 }
+      ],
+      learning: [
+        { id: 1, title: 'Riyadhus Solihin', icon: '📜', total: 300, done: 87 },
+        { id: 2, title: 'Deep Work — Cal Newport', icon: '📖', total: 220, done: 143 },
+        { id: 3, title: "SQL bo'yicha kurs", icon: '💻', total: 40, done: 11 }
+      ]
+    },
+    {
+      tasks: {
+        [getTodayKey()]: [
+          { id: 1, text: "Qur'on tilovati", tag: 'spiritual', salah: 'fajr', done: false },
+          { id: 2, text: 'Yoga — 30 daqiqa', tag: 'physical', salah: 'dhuhr', done: false },
+          { id: 3, text: 'Ingliz tili darsi', tag: 'educational', salah: 'asr', done: false }
+        ]
+      },
+      habits: [
+        { id: 1, name: 'Fajr namozi', freq: 'daily', history: genHistory(0.82), streak: 18 },
+        { id: 2, name: "Kun rejasi yozish", freq: 'daily', history: genHistory(0.6), streak: 5 },
+        { id: 3, name: 'Zikr — 100 marta', freq: 'daily', history: genHistory(0.7), streak: 9 }
+      ],
+      learning: [
+        { id: 1, title: "Qur'on tafsiri", icon: '📜', total: 114, done: 30 },
+        { id: 2, title: 'Ingliz tili — B2', icon: '💻', total: 60, done: 24 }
+      ]
+    }
+  ]
+};
+
+function genHistory(rate) {
+  const h = [];
+  for (let i = 0; i < 60; i++) {
+    h.push(Math.random() < rate ? Math.random() < 0.5 ? 1 : Math.random() < 0.5 ? 2 : 3 : 0);
+  }
+  return h;
+}
+
+function getUser(u) { return data.users[u !== undefined ? u : currentUser]; }
+function getTasks() { return getUser().tasks[getTodayKey()] || []; }
+
+function switchUser(u) {
+  currentUser = u;
+  document.querySelectorAll('.profile-btn').forEach((b,i) => b.classList.toggle('active', i===u));
+  render();
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach((b,i) => {
+    const tabs = ['today','habits','learning','stats'];
+    b.classList.toggle('active', tabs[i]===tab);
+  });
+  render();
+}
+
+function render() {
+  const c = document.getElementById('content');
+  if (currentTab==='today') c.innerHTML = renderToday();
+  else if (currentTab==='habits') c.innerHTML = renderHabits();
+  else if (currentTab==='learning') c.innerHTML = renderLearning();
+  else if (currentTab==='stats') c.innerHTML = renderStats();
+}
+
+function renderToday() {
+  const tasks = getTasks();
+  const doneTasks = tasks.filter(t=>t.done).length;
+  const partner = 1 - currentUser;
+  const partnerTasks = getUser(partner).tasks[getTodayKey()] || [];
+  const partnerDone = partnerTasks.filter(t=>t.done).length;
+  
+  const now = new Date();
+  const months = ['Muharram','Safar',"Rabi'ul Avval","Rabi'ul Oxir","Jumadil Avval","Jumadil Oxir","Rajab","Sha'bon","Ramazon","Shavvol","Zul-Qa'da","Zul-Hijja"];
+  const hijriDay = 22; const hijriMonth = months[10];
+
+  let html = `
+  <div class="date-header">
+    <div class="hijri">${hijriDay} ${hijriMonth}</div>
+    <div class="gregorian">${now.toLocaleDateString('uz-UZ', {weekday:'long', day:'numeric', month:'long'})}</div>
+  </div>
+
+  <div class="compare-row">
+    <div class="compare-card me">
+      <div class="c-name">${USERS[currentUser].name.split(' ')[0]}</div>
+      <div class="c-val">${doneTasks}/${tasks.length}</div>
+      <div class="c-label">bugungi vazifalar</div>
+    </div>
+    <div class="compare-card">
+      <div class="c-name">${USERS[partner].name.split(' ')[0]}</div>
+      <div class="c-val" style="color:var(--amber)">${partnerDone}/${partnerTasks.length}</div>
+      <div class="c-label">bugungi vazifalar</div>
+    </div>
+  </div>`;
+
+  SALAH_TIMES.forEach(salah => {
+    const salahTasks = tasks.filter(t => t.salah === salah.key);
+    html += `<div class="salah-timeline"><div class="salah-item">
+      <div style="flex:1">
+        <div class="salah-name">${salah.name} <span class="salah-time-badge">${salah.time}</span></div>`;
+    salahTasks.forEach(task => {
+      html += `<div class="task-item" onclick="toggleTask(${task.id})">
+        <div class="task-check ${task.done?'done'}"></div>
+        <span class="task-text ${task.done?'done'}">${task.text}</span>
+        <span class="task-tag tag-${task.tag}">${TAG_LABELS[task.tag]}</span>
+      </div>`;
+    });
+    html += `</div></div></div>`;
+  });
+
+  html += `<button class="add-task-btn" onclick="document.getElementById('taskModal').classList.add('open')">+ Vazifa qo'shish</button>`;
+  return html;
+}
+
+function toggleTask(id) {
+  const tasks = getUser().tasks[getTodayKey()];
+  const t = tasks.find(t=>t.id===id);
+  if(t) t.done = !t.done;
+  render();
+}
+
+function addTask() {
+  const text = document.getElementById('taskInput').value.trim();
+  if(!text) return;
+  const today = getTodayKey();
+  if(!getUser().tasks[today]) getUser().tasks[today] = [];
+  const tasks = getUser().tasks[today];
+  tasks.push({
+    id: Date.now(),
+    text,
+    tag: document.getElementById('taskTag').value,
+    salah: document.getElementById('taskSalah').value,
+    done: false
+  });
+  document.getElementById('taskInput').value = '';
+  closeModal('taskModal');
+  render();
+}
+
+function renderHabits() {
+  const habits = getUser().habits;
+  const partner = 1 - currentUser;
+  const partnerHabits = getUser(partner).habits;
+
+  const myTotal = habits.reduce((s,h) => s + h.history.filter(v=>v>0).length, 0);
+  const myAll = habits.reduce((s,h) => s + h.history.length, 0);
+  const pTotal = partnerHabits.reduce((s,h) => s + h.history.filter(v=>v>0).length, 0);
+  const pAll = partnerHabits.reduce((s,h) => s + h.history.length, 0);
+
+  let html = `
+  <div class="compare-row">
+    <div class="compare-card me">
+      <div class="c-name">${USERS[currentUser].name.split(' ')[0]}</div>
+      <div class="c-val">${Math.round(myTotal/myAll*100)}%</div>
+      <div class="c-label">bajarish darajasi</div>
+    </div>
+    <div class="compare-card">
+      <div class="c-name">${USERS[partner].name.split(' ')[0]}</div>
+      <div class="c-val" style="color:var(--amber)">${Math.round(pTotal/pAll*100)}%</div>
+      <div class="c-label">bajarish darajasi</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mening odatlarim</div>`;
+
+  habits.forEach(h => {
+    const todayDone = h.history[h.history.length-1] > 0;
+    html += `<div class="habit-row">
+      <button class="habit-check-today ${todayDone?'done'}" onclick="toggleHabit(${h.id})">${todayDone?'✓':''}</button>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        <div class="habit-meta">${FREQ_LABELS[h.freq]}</div>
+        <div class="density-grid">${h.history.slice(-30).map(v=>`<div class="density-cell ${v>0?'d'+Math.min(v+1,4):''}"></div>`).join('')}</div>
+      </div>
+      <div class="habit-streak">
+        <div class="streak-num">${h.streak}</div>
+        <span class="streak-label">streak</span>
+      </div>
+    </div>`;
+  });
+
+  html += `<button class="add-task-btn" onclick="document.getElementById('habitModal').classList.add('open')">+ Odat qo'shish</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between">
+      <span>${USERS[partner].name.split(' ')[0]}ning odatlari</span>
+      <span style="font-size:10px;color:var(--ink3)">kuzatuv rejimi</span>
+    </div>`;
+
+  partnerHabits.forEach(h => {
+    const done = h.history[h.history.length-1] > 0;
+    html += `<div class="habit-row">
+      <div class="habit-check-today ${done?'done'}" style="cursor:default">${done?'✓':''}</div>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        <div class="habit-meta">${FREQ_LABELS[h.freq]}</div>
+        <div class="density-grid">${h.history.slice(-30).map(v=>`<div class="density-cell ${v>0?'d'+Math.min(v+1,4):''}"></div>`).join('')}</div>
+      </div>
+      <div class="habit-streak">
+        <div class="streak-num" style="color:var(--amber)">${h.streak}</div>
+        <span class="streak-label">streak</span>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+function toggleHabit(id) {
+  const h = getUser().habits.find(h=>h.id===id);
+  if(!h) return;
+  const cur = h.history[h.history.length-1];
+  h.history[h.history.length-1] = cur > 0 ? 0 : 2;
+  if(cur > 0) { h.streak = Math.max(0, h.streak-1); }
+  else { h.streak++; }
+  render();
+}
+
+function addHabit() {
+  const name = document.getElementById('habitInput').value.trim();
+  if(!name) return;
+  getUser().habits.push({
+    id: Date.now(), name,
+    freq: document.getElementById('habitFreq').value,
+    history: genHistory(0), streak: 0
+  });
+  document.getElementById('habitInput').value = '';
+  closeModal('habitModal');
+  render();
+}
+
+function renderLearning() {
+  const items = getUser().learning;
+  const partner = 1 - currentUser;
+  const pItems = getUser(partner).learning;
+
+  const myPct = items.length ? Math.round(items.reduce((s,i)=>s+i.done/i.total,0)/items.length*100) : 0;
+  const pPct = pItems.length ? Math.round(pItems.reduce((s,i)=>s+i.done/i.total,0)/pItems.length*100) : 0;
+
+  let html = `
+  <div class="compare-row">
+    <div class="compare-card me">
+      <div class="c-name">${USERS[currentUser].name.split(' ')[0]}</div>
+      <div class="c-val">${myPct}%</div>
+      <div class="c-label">o'rtacha taraqqiyot</div>
+    </div>
+    <div class="compare-card">
+      <div class="c-name">${USERS[partner].name.split(' ')[0]}</div>
+      <div class="c-val" style="color:var(--amber)">${pPct}%</div>
+      <div class="c-label">o'rtacha taraqqiyot</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mening manbalarim</div>`;
+
+  items.forEach(item => {
+    const pct = Math.round(item.done/item.total*100);
+    html += `<div class="learning-item">
+      <div class="learning-icon" style="background:var(--accent-light);font-size:18px">${item.icon}</div>
+      <div class="learning-info">
+        <div class="learning-title">${item.title}</div>
+        <div class="learning-progress-bar"><div class="learning-progress-fill" style="width:${pct}%"></div></div>
+        <div class="learning-pct">${item.done} / ${item.total} — ${pct}%</div>
+      </div>
+      <button class="learning-session-btn" onclick="logSession(${item.id})">+1 ✓</button>
+    </div>`;
+  });
+
+  html += `<button class="add-task-btn" onclick="document.getElementById('learningModal').classList.add('open')">+ Manba qo'shish</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between">
+      <span>${USERS[partner].name.split(' ')[0]}ning manbalari</span>
+      <span style="font-size:10px;color:var(--ink3)">kuzatuv</span>
+    </div>`;
+
+  pItems.forEach(item => {
+    const pct = Math.round(item.done/item.total*100);
+    html += `<div class="learning-item">
+      <div class="learning-icon" style="background:var(--amber-light);font-size:18px">${item.icon}</div>
+      <div class="learning-info">
+        <div class="learning-title">${item.title}</div>
+        <div class="learning-progress-bar"><div class="learning-progress-fill" style="width:${pct}%;background:var(--amber)"></div></div>
+        <div class="learning-pct">${item.done} / ${item.total} — ${pct}%</div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+function logSession(id) {
+  const item = getUser().learning.find(i=>i.id===id);
+  if(item && item.done < item.total) item.done++;
+  render();
+}
+
+function addLearning() {
+  const title = document.getElementById('learningInput').value.trim();
+  const total = parseInt(document.getElementById('learningTotal').value) || 100;
+  if(!title) return;
+  getUser().learning.push({
+    id: Date.now(),
+    title,
+    icon: document.getElementById('learningType').value,
+    total, done: 0
+  });
+  document.getElementById('learningInput').value = '';
+  document.getElementById('learningTotal').value = '';
+  closeModal('learningModal');
+  render();
+}
+
+function renderStats() {
+  const me = getUser();
+  const partner = getUser(1-currentUser);
+  
+  const myHabitRate = me.habits.length ? Math.round(me.habits.reduce((s,h)=>s+h.history.filter(v=>v>0).length,0) / me.habits.reduce((s,h)=>s+h.history.length,0)*100) : 0;
+  const pHabitRate = partner.habits.length ? Math.round(partner.habits.reduce((s,h)=>s+h.history.filter(v=>v>0).length,0) / partner.habits.reduce((s,h)=>s+h.history.length,0)*100) : 0;
+  
+  const myLearnPct = me.learning.length ? Math.round(me.learning.reduce((s,i)=>s+i.done/i.total,0)/me.learning.length*100) : 0;
+  const pLearnPct = partner.learning.length ? Math.round(partner.learning.reduce((s,i)=>s+i.done/i.total,0)/partner.learning.length*100) : 0;
+
+  const myStreak = me.habits.length ? Math.max(...me.habits.map(h=>h.streak)) : 0;
+  const pStreak = partner.habits.length ? Math.max(...partner.habits.map(h=>h.streak)) : 0;
+
+  const days = ['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+  const myWeek = me.habits.length ? days.map((_,i) => {
+    const idx = me.habits[0].history.length - 7 + i;
+    return me.habits.filter(h => h.history[idx] > 0).length;
+  }) : [0,0,0,0,0,0,0];
+  const pWeek = partner.habits.length ? days.map((_,i) => {
+    const idx = partner.habits[0].history.length - 7 + i;
+    return partner.habits.filter(h => h.history[idx] > 0).length;
+  }) : [0,0,0,0,0,0,0];
+
+  const maxWeek = Math.max(...myWeek, ...pWeek, 1);
+
+  const axes = [
+    { name: 'Ruhiy', myVal: 78, pVal: 85 },
+    { name: 'Jismoniy', myVal: 62, pVal: 70 },
+    { name: 'Ta\'limiy', myVal: 80, pVal: 75 },
+    { name: 'Ijtimoiy', myVal: 55, pVal: 60 },
+    { name: 'Moliyaviy', myVal: 70, pVal: 45 }
+  ];
+
+  let html = `
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="s-val">${myHabitRate}%</div>
+      <div class="s-label">Mening odatlarim</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-val" style="color:var(--amber)">${pHabitRate}%</div>
+      <div class="s-label">${USERS[1-currentUser].name.split(' ')[0]}ning odatlari</div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="s-val">${myStreak}</div>
+      <div class="s-label">Mening eng uzun streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-val" style="color:var(--amber)">${pStreak}</div>
+      <div class="s-label">${USERS[1-currentUser].name.split(' ')[0]}ning eng uzun streak</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Haftalik odatlar bajarish</div>
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background:var(--accent)"></span>${USERS[currentUser].name.split(' ')[0]}</span>
+      <span><span class="legend-dot" style="background:var(--amber)"></span>${USERS[1-currentUser].name.split(' ')[0]}</span>
+    </div>
+    <div class="bar-chart">`;
+
+  days.forEach((d,i) => {
+    const mH = Math.round(myWeek[i]/maxWeek*72);
+    const pH = Math.round(pWeek[i]/maxWeek*72);
+    html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+      <div style="display:flex;gap:2px;align-items:flex-end;height:76px">
+        <div style="width:10px;height:${mH}px;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px"></div>
+        <div style="width:10px;height:${pH}px;background:var(--amber);border-radius:3px 3px 0 0;min-height:3px"></div>
+      </div>
+      <div class="bar-label">${d}</div>
+    </div>`;
+  });
+
+  html += `</div></div>
+
+  <div class="card">
+    <div class="card-title">5 o'q tahlili</div>`;
+
+  axes.forEach(ax => {
+    html += `<div class="axis-row">
+      <div class="axis-name">${ax.name}</div>
+      <div class="axis-bars">
+        <div class="axis-bar-me" style="width:${ax.myVal}%"></div>
+        <div class="axis-bar-p" style="width:${ax.pVal}%"></div>
+      </div>
+      <div class="axis-pct" style="color:var(--accent)">${ax.myVal}%</div>
+    </div>`;
+  });
+
+  html += `</div>
+
+  <div class="card">
+    <div class="card-title">Ta'lim taraqqiyoti</div>
+    <div class="axis-row">
+      <div class="axis-name">${USERS[currentUser].name.split(' ')[0]}</div>
+      <div class="axis-bars"><div class="axis-bar-me" style="width:${myLearnPct}%;height:10px;border-radius:5px"></div></div>
+      <div class="axis-pct" style="color:var(--accent)">${myLearnPct}%</div>
+    </div>
+    <div class="axis-row">
+      <div class="axis-name">${USERS[1-currentUser].name.split(' ')[0]}</div>
+      <div class="axis-bars"><div style="height:10px;border-radius:5px;background:var(--amber);width:${pLearnPct}%"></div></div>
+      <div class="axis-pct" style="color:var(--amber)">${pLearnPct}%</div>
+    </div>
+  </div>`;
+
+  return html;
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+render();
+</script>
